@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sirius 升学档案系统 · 从入学到申请季的一条完整档案链</title>
+<meta name="description" content="Sirius 是一套面向国际课程学校（AP / A-Level）的升学档案与教务协同系统，把分散的学生数据收敛成从入学到申请季结束的完整档案链。">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============ SVG icon sprite (outline, 1.5 stroke) ============ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z"/><path d="M4 16.5h15"/><path d="M8 8h7"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M15 5.5h2A1.5 1.5 0 0 1 18.5 7v11.5A1.5 1.5 0 0 1 17 20H7a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 7 5.5h2"/><path d="m9.5 13.5 1.8 1.8 3.4-3.6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M7 19V12"/><path d="M12 19V7"/><path d="M17 19v-4.5"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15 9-1.7 4.2L9 15l1.7-4.2L15 9Z"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="m3 9.5 9-4 9 4-9 4-9-4Z"/><path d="M7 11.6V16c0 .8 2.2 2 5 2s5-1.2 5-2v-4.4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.6c0 4-2.9 7.3-7 8.9-4.1-1.6-7-4.9-7-8.9V6l7-2.5Z"/><path d="m9.3 12.2 1.9 1.9 3.5-3.7"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9.5" cy="9" r="3"/><path d="M4 19c0-2.8 2.5-4.5 5.5-4.5S15 16.2 15 19"/><path d="M16 7.2a2.6 2.6 0 0 1 0 5.1"/><path d="M17.5 14.9c1.7.5 2.9 1.8 2.9 3.6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.6 9 19 10.6 13.6 12.2 12 17.7 10.4 12.2 5 10.6 10.4 9 12 3.5Z"/><path d="M18.5 16.5l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6.6-1.9Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 4H7.5A1.5 1.5 0 0 0 6 5.5v13A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V8.5L13.5 4Z"/><path d="M13.5 4v4.5H18"/><path d="M9 13h6M9 16h4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="1.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.2v2.2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.2"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="9" r="2.2"/><path d="M7 8.2v7.6"/><path d="M7 12h4.5a3 3 0 0 0 3-3"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20 12.5c0 3.6-3.6 6.5-8 6.5a9.6 9.6 0 0 1-2.6-.35L5.5 20.5l.9-3.2A6.3 6.3 0 0 1 4 12.5C4 8.9 7.6 6 12 6s8 2.9 8 6.5Z"/><path d="M9 12.4h6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.5" cy="12" r="3.5"/><path d="M12 12h8"/><path d="M17 12v3"/><path d="M20 12v2.2"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9.2" ry="4.4" transform="rotate(-28 12 12)"/><ellipse cx="12" cy="12" rx="9.2" ry="4.4" transform="rotate(38 12 12)"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4.5v15"/><path d="m5.5 13 6.5 6.5 6.5-6.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 24 24"><path d="M12 3.5l2 1.6 2.5-.4 1 2.3 2.3 1-.4 2.5 1.6 2-1.6 2 .4 2.5-2.3 1-1 2.3-2.5-.4-2 1.6-2-1.6-2.5.4-1-2.3-2.3-1 .4-2.5L3.6 12l1.6-2-.4-2.5 2.3-1 1-2.3 2.5.4 2-1.6Z"/><path d="m9.4 12.2 1.9 1.9 3.4-3.6"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<a class="skip" href="#main">跳到主要内容</a>
+
+<!-- ============ Nav ============ -->
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="brand" href="#hero" aria-label="Sirius 首页">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><use href="#i-orbit"/></svg>
+      </span>
+      <span class="brand__txt">
+        <strong>SIRIUS</strong>
+        <small>升学档案系统</small>
+      </span>
+    </a>
+
+    <nav class="nav__links" aria-label="页面导航">
+      <a href="#position">定位</a>
+      <a href="#chain">档案链</a>
+      <a href="#domains">能力域</a>
+      <a href="#roles">角色</a>
+      <a href="#engines">创新引擎</a>
+      <a href="#outputs">产出物</a>
+    </nav>
+
+    <div class="nav__end">
+      <span class="chip">v0.1.0</span>
+      <span class="chip chip--ghost">AP / A-Level</span>
+    </div>
+  </div>
+  <div class="nav__progress" aria-hidden="true"><span id="navProgress"></span></div>
+</header>
+
+<!-- ============ Scroll rail ============ -->
+<aside class="rail" aria-hidden="true">
+  <ol id="railList">
+    <li data-to="hero"><span>序</span><em>星轨</em></li>
+    <li data-to="position"><span>01</span><em>系统定位</em></li>
+    <li data-to="chain"><span>02</span><em>档案链</em></li>
+    <li data-to="domains"><span>03</span><em>能力域</em></li>
+    <li data-to="roles"><span>04</span><em>角色协同</em></li>
+    <li data-to="engines"><span>05</span><em>创新引擎</em></li>
+    <li data-to="trust"><span>06</span><em>留痕与锁定</em></li>
+    <li data-to="outputs"><span>07</span><em>官方产出</em></li>
+    <li data-to="metrics"><span>08</span><em>规模刻度</em></li>
+  </ol>
+</aside>
+
+<main id="main">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow reveal">
+          <span class="dot" aria-hidden="true"></span>
+          国际课程 · 升学档案与教务协同系统
+        </p>
+
+        <h1 class="hero__title">
+          <span class="line reveal" style="--d:60ms">把三年成长</span>
+          <span class="line reveal" style="--d:140ms">连成一条<em class="hl">可追踪的星轨</em></span>
+        </h1>
+
+        <p class="hero__sub reveal" style="--d:220ms">
+          Sirius 面向 AP 与 A-Level 学校，把原本散落在 <b>Excel</b>、<b>邮件</b>、<b>微信群</b> 与
+          <b>个人电脑</b> 中的学生数据，收敛成一条从入学到申请季结束的完整档案链。
+        </p>
+
+        <p class="hero__quote reveal" style="--d:280ms">
+          学生只需在一处维护自己的成长记录，老师只需在一处完成评价与审批，升学指导只需在一处看到
+          学生的完整画像与全部申请材料进度。
+        </p>
+
+        <div class="hero__cta reveal" style="--d:340ms">
+          <a class="btn btn--primary" href="#engines">
+            <svg aria-hidden="true"><use href="#i-spark"/></svg>
+            看创新之处
+          </a>
+          <a class="btn btn--ghost" href="#chain">
+            沿档案链浏览
+            <svg aria-hidden="true"><use href="#i-arrow-down"/></svg>
+          </a>
+        </div>
+
+        <dl class="hero__stats reveal" style="--d:400ms">
+          <div><dt>业务域</dt><dd><span data-count="6">0</span></dd></div>
+          <div><dt>角色</dt><dd><span data-count="4">0</span></dd></div>
+          <div><dt>官方产出</dt><dd><span data-count="6">0</span></dd></div>
+          <div><dt>档案链</dt><dd><span data-count="1">0</span></dd></div>
+        </dl>
+      </div>
+
+      <div class="hero__visual reveal" style="--d:200ms">
+        <div class="orbit" id="orbit">
+          <svg viewBox="0 0 520 520" role="img" aria-label="Sirius 六大业务域围绕同一份学生档案运转的轨道示意图">
+            <defs>
+              <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#BFE0FF" stop-opacity=".95"/>
+                <stop offset="55%" stop-color="#4C8DFF" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="#4C8DFF" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#5FE3D4" stop-opacity=".7"/>
+                <stop offset="100%" stop-color="#4C8DFF" stop-opacity=".18"/>
+              </linearGradient>
+            </defs>
+
+            <g class="orbit__rings">
+              <ellipse cx="260" cy="260" rx="238" ry="118" transform="rotate(-24 260 260)"/>
+              <ellipse cx="260" cy="260" rx="196" ry="96" transform="rotate(22 260 260)"/>
+              <circle cx="260" cy="260" r="200" class="orbit__dashed"/>
+            </g>
+
+            <!-- 六个业务域节点：圆心 (260,260)、半径 200，恰好落在虚线轨道上 -->
+            <g id="orbitGroup">
+              <g class="orbit__nodes">
+                <g class="onode"><circle cx="366" cy="90.4" r="6"/><text x="366" y="76">学业</text></g>
+                <g class="onode is-on"><circle cx="458.1" cy="232.2" r="6"/><text x="458.1" y="218">考务</text></g>
+                <g class="onode"><circle cx="383.1" cy="417.6" r="6"/><text x="383.1" y="403">标化</text></g>
+                <g class="onode"><circle cx="166.1" cy="436.6" r="6"/><text x="166.1" y="422">背景提升</text></g>
+                <g class="onode"><circle cx="61.1" cy="239.1" r="6"/><text x="61.1" y="225">申请季</text></g>
+                <g class="onode"><circle cx="191.6" cy="72.1" r="6"/><text x="191.6" y="58">管理</text></g>
+              </g>
+            </g>
+
+            <circle cx="260" cy="260" r="86" fill="url(#coreGrad)"/>
+            <g class="orbit__core">
+              <circle cx="260" cy="260" r="46"/>
+              <text x="260" y="254">STUDENT</text>
+              <text x="260" y="274" class="small">PROFILE</text>
+            </g>
+          </svg>
+          <p class="orbit__cap">一份学生档案 · 六个业务域协同运转</p>
+        </div>
+      </div>
+    </div>
+
+    <a class="scrollcue" href="#position" aria-label="向下滚动">
+      <span class="scrollcue__line" aria-hidden="true"></span>
+      <span class="scrollcue__txt">滚动探索</span>
+    </a>
+  </section>
+
+  <!-- ================= 01 POSITION ================= -->
+  <section class="sec sec--position" id="position">
+    <div class="container">
+      <header class="sechead reveal">
+        <p class="eyebrow"><span class="num">01</span> 系统定位</p>
+        <h2>同一份成长记录，不该活在四个地方</h2>
+        <p class="sechead__lead">
+          在多数学校，学生的课程与成绩、考务安排、标化成绩、活动履历与申请材料分散在不同人手里。
+          Sirius 做的事很朴素：把它们收进同一条档案链。
+        </p>
+      </header>
+
+      <div class="scatter" id="scatter">
+        <article class="scatter__card" style="--sx:-140px; --sy:-46px; --sr:-7deg">
+          <h3>Excel 表格</h3>
+          <p>成绩、GPA、选课结构靠公式手工维护，一个公式错，整届数据失真。</p>
+          <span class="tag tag--warn">数据易失真</span>
+        </article>
+        <article class="scatter__card" style="--sx:-52px; --sy:56px; --sr:5deg">
+          <h3>邮件往来</h3>
+          <p>成绩单、推荐信、预估分在附件里反复流转，版本难以对齐。</p>
+          <span class="tag tag--warn">版本不可追溯</span>
+        </article>
+        <article class="scatter__card" style="--sx:56px; --sy:-58px; --sr:6deg">
+          <h3>微信群消息</h3>
+          <p>通知靠刷屏，待办没有状态，谁完成了、谁没完成无从确认。</p>
+          <span class="tag tag--warn">流程无留痕</span>
+        </article>
+        <article class="scatter__card" style="--sx:146px; --sy:44px; --sr:-5deg">
+          <h3>个人电脑</h3>
+          <p>升学材料散落在个人文件夹，人一变动，学生档案就断了线。</p>
+          <span class="tag tag--warn">交接即断裂</span>
+        </article>
+      </div>
+
+      <div class="converge reveal">
+        <div class="converge__line" aria-hidden="true"></div>
+        <div class="converge__box">
+          <svg aria-hidden="true"><use href="#i-branch"/></svg>
+          <div>
+            <h3>收敛为一条完整档案链</h3>
+            <p>从入学到申请季结束，每一步都有状态、有留痕、有负责人。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 CHAIN ================= -->
+  <section class="chain" id="chain" aria-labelledby="chain-h">
+    <div class="chain__pin">
+      <div class="container chain__head">
+        <p class="eyebrow"><span class="num">02</span> 档案链</p>
+        <h2 id="chain-h">八个站点，一条不断线的档案</h2>
+        <p class="chain__hint">
+          <span class="chain__hint-icon" aria-hidden="true"><svg><use href="#i-arrow-down"/></svg></span>
+          <span data-hint="pin">继续向下滚动，沿轨道横向推进八个站点</span>
+          <span data-hint="scroll">站点较多，可左右滑动查看</span>
+        </p>
+      </div>
+
+      <div class="chain__viewport">
+        <ol class="chain__track" id="chainTrack">
+          <li class="stage">
+            <span class="stage__idx">01</span>
+            <span class="stage__icon" aria-hidden="true"><svg><use href="#i-key"/></svg></span>
+            <h3>入学建档</h3>
+            <p>以学年为时间基准组织全校数据；用户与角色管理、Excel 批量导入、账户激活邮件、通行密钥免密登录。</p>
+            <ul class="stage__list">
+              <li>用户名自动生成（姓氏首字母 + 名字全拼）</li>
+              <li>激活链接 24 小时有效</li>
+              <li>Passkey 支持指纹 / 面容 / 硬件密钥</li>
+            </ul>
+          </li>
+
+          <li class="stage">
+            <span class="stage__idx">02</span>
+            <span class="stage__icon" aria-hidden="true"><svg><use href="#i-book"/></svg></span>
+            <h3>课程与选课</h3>
+            <p>课程库按体系与年级组织，学生在线选课，升学指导逐条审批，退课走多级审批。</p>
+            <ul class="stage__list">
+              <li>先修要求不满足即置灰并给出原因</li>
+              <li>一次最多提交 10 门</li>
+              <li>临时转交：老师请假课程不断档</li>
+            </ul>
+          </li>
+
+          <li class="stage">
+            <span class="stage__idx">03</span>
+            <span class="stage__icon" aria-hidden="true"><svg><use href="#i-chart"/></svg></span>
+            <h3>成绩与 GPA</h3>
+            <p>老师自定义成绩构成并按项录入，系统自动折算总分、字母等级、加权与不加权 GPA。</p>
+            <ul class="stage__list">
+              <li>权重合计必须恰好 100% 才可保存</li>
+              <li>GPA 实时计算，无需人工核算</li>
+              <li>可见性按年级分别开关</li>
+            </ul>
+          </li>
+
+          <li class="stage">
+            <span class="stage__idx">04</span>
+            <span class="stage__icon" aria-hidden="true"><svg><use href="#i-clipboard"/></svg></span>
+            <h3>校内考务</h3>
+            <p>考场 → 考季 → 场次 → 报名 → 座位 → 监考 → 出勤 → 放榜，一条官方考点全流程。</p>
+            <ul class="stage__list">
+              <li>座位按考生号升序一键编排</li>
+              <li>开考 12 小时内自动关闭报名入口</li>
+              <li>出勤提交后整场锁定不可改</li>
+            </ul>
+          </li>
+
+          <li class="stage">
+            <span class="stage__idx">05</span>
+            <span class="stage__icon" aria-hidden="true"><svg><use href="#i-target"/></svg></span>
+            <h3>标化考试</h3>
+            <p>TOEFL / IELTS / SAT / ACT 成绩学生上报，升学审核入档，形成趋势与届别统计。</p>
+            <ul class="stage__list">
+              <li>固定小分模板自动生成</li>
+              <li>趋势只统计已通过记录</li>
+              <li>届别看板只输出聚合，不暴露个人</li>
+            </ul>
+          </li>
+
+          <li class="stage">
+            <span class="stage__idx">06</span>
+            <span class="stage__icon" aria-hidden="true"><svg><use href="#i-compass"/></svg></span>
+            <h3>背景提升</h3>
+            <p>社团、竞赛、科研、实习等经历录入并分类归档，自动绘制成长时间线甘特图。</p>
+            <ul class="stage__list">
+              <li>6 类活动分列成行，季度为刻度</li>
+              <li>未填结束日期自动延伸到当前</li>
+              <li>一眼看出积累期与空窗期</li>
+            </ul>
+          </li>
+
+          <li class="stage">
+            <span class="stage__idx">07</span>
+            <span class="stage__icon" aria-hidden="true"><svg><use href="#i-cap"/></svg></span>
+            <h3>申请季</h3>
+            <p>面谈与待办、专业库、选校名单、Bragsheet、个人陈述、推荐信、预估分，全部在线协作。</p>
+            <ul class="stage__list">
+              <li>选校每专业独立梯度与申请状态</li>
+              <li>Bragsheet 锁定自动触发推荐信邀请</li>
+              <li>文书版本只增不改，逐题批注</li>
+            </ul>
+          </li>
+
+          <li class="stage">
+            <span class="stage__idx">08</span>
+            <span class="stage__icon" aria-hidden="true"><svg><use href="#i-seal"/></svg></span>
+            <h3>官方产出</h3>
+            <p>需要交出去的文件，系统一键生成，不再手工排版。</p>
+            <ul class="stage__list">
+              <li>成绩单 3 种版式，中英双语</li>
+              <li>推荐信套用学校官方信头</li>
+              <li>预估成绩单含考点编号与签字区</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div class="chain__foot container">
+        <div class="chain__progress" aria-hidden="true"><span id="chainBar"></span></div>
+        <div class="chain__count"><b id="chainNow">01</b> / 08</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 DOMAINS ================= -->
+  <section class="sec" id="domains">
+    <div class="container">
+      <header class="sechead reveal">
+        <p class="eyebrow"><span class="num">03</span> 能力域</p>
+        <h2>六个业务域，一套账号打通</h2>
+        <p class="sechead__lead">
+          不是六套系统的拼接，而是同一份学生档案在不同业务域之间的自然延伸——数据只有一处来源。
+        </p>
+      </header>
+
+      <div class="grid grid--bento">
+        <article class="card card--wide spot reveal" style="--d:0ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-book"/></svg></span>
+          <h3>教务与学业管理</h3>
+          <p>课程库管理、选课与退课审批、成绩构成与录入、GPA 计算、成绩汇总及 A-Level 合分、官方成绩单生成。</p>
+          <ul class="chips">
+            <li>课程库</li><li>选课审批</li><li>退课多级审批</li><li>成绩构成</li><li>GPA</li><li>A-Level 合分</li><li>成绩单</li>
+          </ul>
+        </article>
+
+        <article class="card spot reveal" style="--d:60ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-clipboard"/></svg></span>
+          <h3>校内考试与考务</h3>
+          <p>考场房间预设、考季与场次编排、报名与弃考、座位编排、监考分配、出勤登记、成绩录入与统一放榜。</p>
+          <ul class="chips"><li>排考日历</li><li>自助报名</li><li>监考待办</li><li>时差放榜</li></ul>
+        </article>
+
+        <article class="card spot reveal" style="--d:120ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-target"/></svg></span>
+          <h3>标化考试管理</h3>
+          <p>学生上报 → 升学审核 → 入档 → 趋势分析 → 届别看板，形成标化成绩闭环。</p>
+          <ul class="chips"><li>小分模板</li><li>凭证校验</li><li>趋势升降</li><li>届别覆盖度</li></ul>
+        </article>
+
+        <article class="card spot reveal" style="--d:180ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-compass"/></svg></span>
+          <h3>背景提升与学生发展</h3>
+          <p>活动履历与成长时间线甘特图、志愿服务时数申报与审核、毕业时数进度追踪。</p>
+          <ul class="chips"><li>6 类活动</li><li>时间线甘特图</li><li>志愿时数</li><li>老师代录</li></ul>
+        </article>
+
+        <article class="card spot reveal" style="--d:240ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-cap"/></svg></span>
+          <h3>升学指导与申请管理</h3>
+          <p>面谈记录与待办、专业库、选校名单与申请状态、Bragsheet、个人陈述、推荐信、预估分。</p>
+          <ul class="chips"><li>面谈待办</li><li>三级专业库</li><li>QS 选校</li><li>文书协作</li><li>预估分</li></ul>
+        </article>
+
+        <article class="card card--wide spot reveal" style="--d:300ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+          <h3>管理与账户</h3>
+          <p>用户与角色管理、批量导入与一键升年级、通行密钥、系统参数配置中心，以及分散在业务页面的业务开关。</p>
+          <ul class="chips">
+            <li>角色权限</li><li>批量导入</li><li>Passkey</li><li>学年管理</li><li>等级区间</li><li>GPA 换算</li><li>申请状态</li><li>业务开关</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 ROLES ================= -->
+  <section class="sec sec--roles" id="roles">
+    <div class="container">
+      <header class="sechead reveal">
+        <p class="eyebrow"><span class="num">04</span> 角色协同</p>
+        <h2>四类角色，看到同一份档案的不同切面</h2>
+        <p class="sechead__lead">
+          菜单按角色动态显示；升学指导与管理员可查看全体学生，学科老师的范围严格限定在自己任教的课程与考试场次。
+        </p>
+      </header>
+
+      <div class="roles reveal">
+        <div class="roles__tabs" role="tablist" aria-label="角色切换">
+          <button class="rtab is-active" role="tab" id="tab-student" aria-controls="panel-student" aria-selected="true" data-role="student">
+            <svg aria-hidden="true"><use href="#i-cap"/></svg>学生
+          </button>
+          <button class="rtab" role="tab" id="tab-teacher" aria-controls="panel-teacher" aria-selected="false" tabindex="-1" data-role="teacher">
+            <svg aria-hidden="true"><use href="#i-book"/></svg>学科老师
+          </button>
+          <button class="rtab" role="tab" id="tab-counselor" aria-controls="panel-counselor" aria-selected="false" tabindex="-1" data-role="counselor">
+            <svg aria-hidden="true"><use href="#i-compass"/></svg>升学指导
+          </button>
+          <button class="rtab" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" data-role="admin">
+            <svg aria-hidden="true"><use href="#i-shield"/></svg>管理员
+          </button>
+        </div>
+
+        <div class="roles__panels">
+          <div class="rpanel is-active" role="tabpanel" id="panel-student" aria-labelledby="tab-student" tabindex="0">
+            <p class="rpanel__lead">关注「我的」：一处维护全部成长记录，随时知道下一步该做什么。</p>
+            <div class="rgroup">
+              <h4>My Learning</h4>
+              <ul><li>My Courses<span>选课与退课发起</span></li><li>My Grades<span>成绩构成明细</span></li><li>My GPA<span>加权 / 不加权</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>My Exams</h4>
+              <ul><li>Exam Schedule<span>场次 · 时间 · 座位号</span></li><li>Exam Results<span>仅已放榜可见</span></li><li>Score Tracker<span>历次尝试与升降</span></li><li>Score Summary<span>A-Level 合分结果</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>My Portfolio</h4>
+              <ul><li>My Activities<span>履历与时间线</span></li><li>My Volunteer Hours<span>毕业时数进度</span></li><li>My Standardized Tests<span>标化上报</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>My Application</h4>
+              <ul><li>My Counseling<span>面谈与待办</span></li><li>My Majors<span>意向专业</span></li><li>My College List<span>冲刺 / 匹配 / 保底</span></li><li>My Bragsheet<span>仅 G11</span></li><li>My Personal Statement<span>仅 G11 / G12</span></li></ul>
+            </div>
+          </div>
+
+          <div class="rpanel" role="tabpanel" id="panel-teacher" aria-labelledby="tab-teacher" tabindex="0" hidden>
+            <p class="rpanel__lead">只做与自己课程相关的事，数据范围自动收敛到任教学生。</p>
+            <div class="rgroup">
+              <h4>教学与评价</h4>
+              <ul><li>My Courses<span>学生名单 · 成绩管理</span></li><li>Predicted Grades<span>预估等级与评语</span></li><li>Recommendation<span>接收邀请 · 撰写 · 定稿</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>考试相关</h4>
+              <ul><li>View Exams<span>任教场次与报名</span></li><li>Score Tracker<span>可见范围内成绩</span></li><li>My Invigilation<span>监考场次与出勤登记</span></li></ul>
+            </div>
+            <div class="rgroup rgroup--note">
+              <p>撰写推荐信时可右侧折叠查看该生已锁定的 Bragsheet 作为素材，定稿后可下载带学校官方信头的 PDF。</p>
+            </div>
+          </div>
+
+          <div class="rpanel" role="tabpanel" id="panel-counselor" aria-labelledby="tab-counselor" tabindex="0" hidden>
+            <p class="rpanel__lead">申请季的总调度台：审批、审核、批注、放榜、定稿，一站式完成。</p>
+            <div class="rgroup">
+              <h4>Courses &amp; Enrollment</h4>
+              <ul><li>Approvals<span>选课 / 退课审批</span></li><li>Student Courses<span>历年档案 · GPA · 成绩单</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>Exams</h4>
+              <ul><li>Exam Seasons<span>考季 · 场次 · 考场</span></li><li>Exam Results<span>导入 · 核对 · 放榜</span></li><li>Score Summary<span>合分管理</span></li><li>Candidate Records<span>考生号 / UCI</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>Student Development</h4>
+              <ul><li>Student Portfolio<span>代学生录入</span></li><li>Service Hours<span>志愿时数审核</span></li><li>Std Exams Review<span>标化审核</span></li><li>Score Trends / Dashboard<span>趋势与届别看板</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>College Counseling</h4>
+              <ul><li>Counseling Center<span>面谈与待办</span></li><li>College Lists<span>选校与申请状态</span></li><li>Bragsheets / Personal Statement<span>批注与锁定</span></li><li>Recommendation Review<span>回退 · 定稿 · 导出</span></li><li>Predicted Grades<span>发起 · 复核 · 锁定</span></li></ul>
+            </div>
+          </div>
+
+          <div class="rpanel" role="tabpanel" id="panel-admin" aria-labelledby="tab-admin" tabindex="0" hidden>
+            <p class="rpanel__lead">把学校的规则写进系统：课程结构、等级区间、GPA 换算、申请状态、业务开关。</p>
+            <div class="rgroup">
+              <h4>用户与组织</h4>
+              <ul><li>Users<span>增删改查 · 批量导入 · 停用</span></li><li>一键升年级<span>G10→G11→G12→已毕业</span></li><li>学年管理<span>全校唯一当前学年</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>规则配置中心</h4>
+              <ul><li>课程大类与模块<span>含 AS / A2 与满分 UMS</span></li><li>字母等级区间<span>14 个等级</span></li><li>GPA 换算<span>Regular 4.0 / AP 5.0</span></li><li>GPA 可见性<span>按年级开关</span></li><li>申请状态<span>自定义文案与颜色</span></li></ul>
+            </div>
+            <div class="rgroup">
+              <h4>业务开关</h4>
+              <ul><li>学生选课开关<span>选课审批页</span></li><li>Bragsheet 入口开关<span>G11</span></li><li>个人陈述入口开关<span>G11 / G12</span></li><li>毕业志愿时数<span>默认 75 小时</span></li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 ENGINES ================= -->
+  <section class="sec sec--engines" id="engines">
+    <div class="container">
+      <header class="sechead reveal">
+        <p class="eyebrow"><span class="num">05</span> 创新引擎</p>
+        <h2>把学校的规则，写成系统能执行的规则</h2>
+        <p class="sechead__lead">
+          Sirius 的差异化不在「把表格搬到线上」，而在几个只有国际课程学校才有的硬规则上——
+          下面四个演示可以直接操作，看看系统是怎么算的。
+        </p>
+      </header>
+
+      <!-- Engine A: GPA -->
+      <article class="engine reveal" id="engine-gpa">
+        <div class="engine__head">
+          <span class="engine__badge"><svg aria-hidden="true"><use href="#i-chart"/></svg>引擎 A</span>
+          <h3>加权 GPA 的「全科升档」规则</h3>
+          <p>
+            规则并不常见：只要该学年存在 <b>任意一门 AP 类型课程</b>，该学年<b>全部课程</b>都改用 AP 换算（5.0 制）；
+            没有 AP 课程的学年，加权 GPA 与不加权 GPA 完全相同。两者都以学分加权平均计算。
+          </p>
+        </div>
+
+        <div class="engine__body">
+          <div class="demo">
+            <label class="switch">
+              <input type="checkbox" id="gpaAp" checked>
+              <span class="switch__track" aria-hidden="true"><span></span></span>
+              <span class="switch__label">该学年含 AP 课程（AP Calculus AB）</span>
+            </label>
+
+            <table class="table" id="gpaTable">
+              <caption class="sr-only">GPA 计算明细</caption>
+              <thead>
+                <tr><th scope="col">课程</th><th scope="col">类型</th><th scope="col">学分</th><th scope="col">等级</th><th scope="col">不加权</th><th scope="col">加权</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="readout">
+            <div class="readout__item">
+              <span class="readout__label">不加权 GPA</span>
+              <b id="gpaUnweighted">—</b>
+              <span class="readout__note">统一使用 Regular 4.0 制</span>
+            </div>
+            <div class="readout__item readout__item--hot">
+              <span class="readout__label">加权 GPA</span>
+              <b id="gpaWeighted">—</b>
+              <span class="readout__note" id="gpaRule">存在 AP 课程 → 全科按 5.0 制换算</span>
+            </div>
+            <div class="meter" aria-hidden="true">
+              <span class="meter__bar" id="gpaBar"></span>
+            </div>
+            <p class="fineprint">
+              换算表（14 个字母等级 × Regular / AP 两套）在系统设置中可自定义；只统计该学年<b>已通过</b>的选课，
+              未录入成绩的课程不计学分也不进分母。以上数值为按公开规则演算的示意。
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Engine B: Cash-in -->
+      <article class="engine reveal" id="engine-cashin">
+        <div class="engine__head">
+          <span class="engine__badge"><svg aria-hidden="true"><use href="#i-seal"/></svg>引擎 B</span>
+          <h3>A-Level 合分（cash-in）规则校验</h3>
+          <p>
+            系统按课程大类配置 <b>标准 / 数学 / 进阶数学</b> 三类合分规则，自动校验模块数量与组合、阻止同一模块跨科目重复使用；
+            <b>AS 合分等级上限为 A</b>（永不产生 A*），<b>A2 合分可达 A*</b>，且 A2 需满足 A2 部分的约定比例。
+          </p>
+        </div>
+
+        <div class="engine__body engine__body--split">
+          <div class="demo">
+            <div class="segmented" role="group" aria-label="合分类型">
+              <button type="button" class="seg is-active" data-cashin="AS">AS 合分</button>
+              <button type="button" class="seg" data-cashin="A2">A2 合分</button>
+            </div>
+
+            <div class="modules" id="cashinModules"></div>
+
+            <p class="fineprint">
+              拖动每个模块的 UMS 观察合计变化。示意：实际系统还会校验模块组合是否符合该科目已配置的合分规则、
+              是否已被其他科目使用、以及是否已达数量上限。
+            </p>
+          </div>
+
+          <div class="readout readout--compact">
+            <div class="readout__item">
+              <span class="readout__label">合计 UMS / 满分</span>
+              <b id="cashinUms">—</b>
+            </div>
+            <div class="readout__item">
+              <span class="readout__label">UMS 百分比</span>
+              <b id="cashinPct">—</b>
+            </div>
+            <div class="readout__item readout__item--hot">
+              <span class="readout__label">换算等级</span>
+              <b id="cashinGrade" class="grade">—</b>
+            </div>
+            <p class="fineprint" id="cashinNote">
+              等级按 UMS 百分比换算：≥90% A*、≥80% A、≥70% B、≥60% C、≥50% D、≥40% E，低于 40% 记 U。
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Engine C: Publish -->
+      <article class="engine reveal" id="engine-publish">
+        <div class="engine__head">
+          <span class="engine__badge"><svg aria-hidden="true"><use href="#i-clock"/></svg>引擎 C</span>
+          <h3>时差放榜：录入完成，但到点才解锁</h3>
+          <p>
+            作为官方考点，学校常在官方放榜时间之前就拿到成绩。系统允许先行完成录入与核对，
+            同时对学生与教师<b>完全隔离</b>未放榜成绩；到达考季配置的放榜时间后自动解锁，无需人工操作。
+          </p>
+        </div>
+
+        <div class="engine__body">
+          <div class="demo">
+            <label class="slider">
+              <span class="slider__label">时间轴</span>
+              <input type="range" id="pubRange" min="0" max="100" value="42" step="1" aria-describedby="pubState">
+              <span class="slider__value" id="pubClock">录入核对中</span>
+            </label>
+
+            <ol class="timeline" aria-hidden="true">
+              <li data-at="8"><span>报名窗口</span></li>
+              <li data-at="34"><span>考试</span></li>
+              <li data-at="58"><span>成绩录入</span></li>
+              <li data-at="72" class="is-key"><span>官方放榜时间</span></li>
+              <li data-at="95"><span>申请材料寄送</span></li>
+            </ol>
+
+            <p class="fineprint" id="pubState">未到放榜时间：成绩已录入，但学生与教师均不可见。</p>
+          </div>
+
+          <div class="readout readout--compact">
+            <div class="lockcard" id="lockStudent">
+              <header><svg aria-hidden="true"><use href="#i-lock"/></svg><span>学生端 · 我的考试成绩</span></header>
+              <div class="lockcard__body">
+                <p class="masked" data-real="A · 87 UMS">••• ••••</p>
+                <p class="lockcard__state">未放榜</p>
+              </div>
+            </div>
+            <div class="lockcard" id="lockTeacher">
+              <header><svg aria-hidden="true"><use href="#i-lock"/></svg><span>教师端 · Score Tracker</span></header>
+              <div class="lockcard__body">
+                <p class="masked" data-real="A · 87 UMS">••• ••••</p>
+                <p class="lockcard__state">未放榜</p>
+              </div>
+            </div>
+            <p class="fineprint">当前仅支持按整个考季统一定时解锁。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Engine D: Approval chain -->
+      <article class="engine reveal" id="engine-approval">
+        <div class="engine__head">
+          <span class="engine__badge"><svg aria-hidden="true"><use href="#i-branch"/></svg>引擎 D</span>
+          <h3>退课的四级审批链，含家长一次性链接</h3>
+          <p>
+            退课不是「点一下删除」：申请按 <b>升学指导 → 家长 → 任课老师 → 管理员</b> 顺序流转，
+            任一环节驳回即整体终止；家长通过<b>一次性链接</b>在无需登录的独立页面表态，链接 7 天有效。
+          </p>
+        </div>
+
+        <div class="engine__body">
+          <div class="demo">
+            <ol class="chainflow" id="approvalFlow">
+              <li data-step="0"><b>升学指导</b><span>审批中</span></li>
+              <li data-step="1"><b>家长</b><span>一次性链接 · 7 天</span></li>
+              <li data-step="2"><b>任课老师</b><span>审批中</span></li>
+              <li data-step="3"><b>管理员</b><span>终审</span></li>
+            </ol>
+
+            <div class="demo__actions">
+              <button type="button" class="btn btn--primary btn--sm" id="approveBtn"><svg aria-hidden="true"><use href="#i-check"/></svg>当前环节通过</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="rejectBtn"><svg aria-hidden="true"><use href="#i-close"/></svg>当前环节驳回</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="resetBtn">重置演示</button>
+            </div>
+
+            <p class="fineprint" id="approvalState">等待升学指导审批。所有环节通过后，该选课进入「已归档」：数据完整保留，任何人不再可修改。</p>
+          </div>
+
+          <div class="readout readout--compact">
+            <ul class="facts">
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>仅「已通过」的选课可发起退课，理由必填</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>同一选课存在未终结申请时不可重复提交</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>非当前环节的角色看不到通过 / 驳回按钮</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>家长页不显示提交时间、审批进度与链接有效期</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>被驳回后学生可重新提交，这是唯一的重新发起情形</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= 06 TRUST ================= -->
+  <section class="sec sec--trust" id="trust">
+    <div class="container">
+      <header class="sechead reveal">
+        <p class="eyebrow"><span class="num">06</span> 留痕与锁定</p>
+        <h2>该改的时候好改，不该改的时候改不动</h2>
+        <p class="sechead__lead">
+          文书、成绩、出勤与合分各自有明确的生命周期终点；到达终点即锁定，并把过程完整留下来。
+        </p>
+      </header>
+
+      <div class="grid grid--3">
+        <article class="card spot reveal" style="--d:0ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-branch"/></svg></span>
+          <h3>版本只增不改</h3>
+          <p>每次保存 / 提交生成不可变历史版本，标注版本号、变更摘要、操作人与「相对上一版本改了哪些问题」。</p>
+        </article>
+        <article class="card spot reveal" style="--d:60ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-msg"/></svg></span>
+          <h3>逐题批注协作</h3>
+          <p>批注可绑定到具体问题或字段，点击徽标即可定位；推荐信支持升学指导与学科老师双向批注。</p>
+        </article>
+        <article class="card spot reveal" style="--d:120ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-lock"/></svg></span>
+          <h3>锁定保护</h3>
+          <p>Bragsheet、个人陈述、推荐信定稿、A2 合分等关键数据完成后进入锁定态，避免误改。</p>
+        </article>
+        <article class="card spot reveal" style="--d:180ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-clock"/></svg></span>
+          <h3>全程审计轨迹</h3>
+          <p>预估分从填写、调整、要求修改到锁定与解锁，每一步记录操作人、时间、前后等级与原因。</p>
+        </article>
+        <article class="card spot reveal" style="--d:240ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-clipboard"/></svg></span>
+          <h3>出勤整场锁定</h3>
+          <p>出勤一经提交，该场次整体锁定；任一监考提交后同场其他监考也无法修改。</p>
+        </article>
+        <article class="card spot reveal" style="--d:300ms">
+          <span class="card__icon" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+          <h3>可见性与时间窗口</h3>
+          <p>未放榜成绩对学生与教师均不可见；报名、出勤、家长链接、激活链接各有严格时效。</p>
+        </article>
+      </div>
+
+      <div class="stat-strip reveal">
+        <div><span class="stat-strip__k">激活链接</span><b>24<small>小时</small></b></div>
+        <div><span class="stat-strip__k">家长同意链接</span><b>7<small>天</small></b></div>
+        <div><span class="stat-strip__k">出勤录入窗口</span><b>24<small>小时</small></b></div>
+        <div><span class="stat-strip__k">单文件上限</span><b>50<small>MB</small></b></div>
+        <div><span class="stat-strip__k">单条活动附件</span><b>5<small>个</small></b></div>
+        <div><span class="stat-strip__k">临近考试冻结</span><b>12<small>小时</small></b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 07 OUTPUTS ================= -->
+  <section class="sec" id="outputs">
+    <div class="container">
+      <header class="sechead reveal">
+        <p class="eyebrow"><span class="num">07</span> 官方产出</p>
+        <h2>要交出去的文件，一键生成</h2>
+        <p class="sechead__lead">
+          系统内置多种官方文件的自动生成能力，减少手工排版与线下传递——生成过程还顺着档案链自动取数。
+        </p>
+      </header>
+
+      <div class="grid grid--3 outputs">
+        <article class="card file spot reveal" style="--d:0ms">
+          <div class="file__top"><svg aria-hidden="true"><use href="#i-file"/></svg><span class="file__ext">PDF</span></div>
+          <h3>官方成绩单</h3>
+          <p>三种版式（AP / A-Level 三年制 / 两年制），中英双语、各年级课程与累计 GPA，直接上交大学。</p>
+          <span class="file__by">升学指导 / 管理员</span>
+        </article>
+        <article class="card file spot reveal" style="--d:60ms">
+          <div class="file__top"><svg aria-hidden="true"><use href="#i-file"/></svg><span class="file__ext">PDF</span></div>
+          <h3>官方预估成绩单</h3>
+          <p>全部科目预估分锁定后生成，含预估分、已结算 A2 科目与仅结算 AS 科目三张表及考点编号。</p>
+          <span class="file__by">升学指导 / 管理员</span>
+        </article>
+        <article class="card file spot reveal" style="--d:120ms">
+          <div class="file__top"><svg aria-hidden="true"><use href="#i-file"/></svg><span class="file__ext">PDF</span></div>
+          <h3>推荐信</h3>
+          <p>定稿后可下载，套用学校官方信头版式，正文按段落自动排版与自动分页。</p>
+          <span class="file__by">任课老师 / 升学指导</span>
+        </article>
+        <article class="card file spot reveal" style="--d:180ms">
+          <div class="file__top"><svg aria-hidden="true"><use href="#i-file"/></svg><span class="file__ext">PDF</span></div>
+          <h3>Bragsheet 个人素材表</h3>
+          <p>按当前模板渲染 A4 表格版式，支持中文，推荐人老师亦可导出。</p>
+          <span class="file__by">升学指导 / 推荐人老师</span>
+        </article>
+        <article class="card file spot reveal" style="--d:240ms">
+          <div class="file__top"><svg aria-hidden="true"><use href="#i-file"/></svg><span class="file__ext">XLSX</span></div>
+          <h3>用户批量导入模板</h3>
+          <p>按角色区分列结构，上传后逐行校验并返回失败行原因，成功后自动发送激活邮件。</p>
+          <span class="file__by">管理员</span>
+        </article>
+        <article class="card file spot reveal" style="--d:300ms">
+          <div class="file__top"><svg aria-hidden="true"><use href="#i-file"/></svg><span class="file__ext">XLSX</span></div>
+          <h3>考生凭证导入模板</h3>
+          <p>用户名 / 考生号 / UCI 三列，导入时校验 4 位考生号与 13 位 UCI 的唯一性。</p>
+          <span class="file__by">升学指导 / 管理员</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 08 METRICS ================= -->
+  <section class="sec sec--metrics" id="metrics">
+    <div class="container">
+      <header class="sechead reveal">
+        <p class="eyebrow"><span class="num">08</span> 规模刻度</p>
+        <h2>这套系统当前覆盖的边界</h2>
+      </header>
+
+      <div class="metrics">
+        <div class="metric reveal" style="--d:0ms"><b><span data-count="6">0</span></b><span>业务域</span></div>
+        <div class="metric reveal" style="--d:60ms"><b><span data-count="4">0</span></b><span>业务角色</span></div>
+        <div class="metric reveal" style="--d:120ms"><b><span data-count="10">0</span></b><span>审批流转链路</span></div>
+        <div class="metric reveal" style="--d:180ms"><b><span data-count="6">0</span></b><span>一键生成文件类型</span></div>
+        <div class="metric reveal" style="--d:240ms"><b><span data-count="14">0</span></b><span>字母等级档位</span></div>
+        <div class="metric reveal" style="--d:300ms"><b><span data-count="8">0</span></b><span>申请状态（默认）</span></div>
+      </div>
+
+      <p class="metrics__note reveal">
+        适用体系：<b>AP</b> 与 <b>A-Level</b>；当前版本 <b>v0.1.0</b>。系统以「当前已实现的功能」为准，
+        规划中的能力（如校友库、差距分析、通知提醒、操作审计日志、学生画像全景视图）不包含在当前版本内。
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="cta" id="cta">
+    <div class="container cta__inner reveal">
+      <span class="cta__mark" aria-hidden="true"><svg><use href="#i-orbit"/></svg></span>
+      <h2><span class="cta__line">让每一位学生的三年</span><span class="cta__line">都有迹可循</span></h2>
+      <p>
+        Sirius — International Curriculum Academic Counseling System<br>
+        从入学到申请季结束，一条不断线的档案链。
+      </p>
+      <div class="cta__actions">
+        <a class="btn btn--primary" href="#chain"><svg aria-hidden="true"><use href="#i-orbit"/></svg>重走档案链</a>
+        <a class="btn btn--ghost" href="#hero">回到顶端</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container foot__inner">
+    <div class="foot__brand">
+      <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#i-orbit"/></svg></span>
+      <div>
+        <strong>Sirius</strong>
+        <small>International Curriculum Academic Counseling System</small>
+      </div>
+    </div>
+    <p class="foot__meta">
+      版本 v0.1.0 · 适用体系 AP / A-Level · 内容依据《系统功能介绍》整理
+    </p>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
