@@ -389,20 +389,124 @@
   function initCashin() {
     var host = $('#cashinModules');
     if (!host) return;
+    var optHost = $('#cashinOpts');
     var umsOut = $('#cashinUms'), pctOut = $('#cashinPct'),
-        gradeOut = $('#cashinGrade'), note = $('#cashinNote');
-    var segs = $$('.seg[data-cashin]');
-    var kind = 'AS';
+        gradeOut = $('#cashinGrade'), note = $('#cashinNote'),
+        composeOut = $('#cashinCompose');
+    var typeSegs = $$('.seg[data-cashin]');
+    var ruleSegs = $$('.seg[data-rule]');
 
-    var MODULES = [
-      { id: 'P1', unit: 'AS', on: true, ums: 95 },
-      { id: 'P2', unit: 'AS', on: true, ums: 92 },
-      { id: 'M1', unit: 'AS', on: true, ums: 85 },
-      { id: 'P3', unit: 'A2', on: true, ums: 96 },
-      { id: 'P4', unit: 'A2', on: true, ums: 94 },
-      { id: 'S1', unit: 'A2', on: false, ums: 70 }
-    ];
-    var MAX = 100;
+    var MAX = 100;                       /* 每个单元满分 UMS（示意） */
+    var UMS = {
+      'Unit 1': 92, 'Unit 2': 89, 'Unit 3': 87, 'Unit 4': 91, 'Unit 5': 95, 'Unit 6': 90,
+      'P1': 95, 'P2': 92, 'P3': 96, 'P4': 94,
+      'FP1': 90, 'FP2': 93, 'FP3': 88,
+      'S1': 85, 'S2': 88, 'S3': 82,
+      'M1': 91, 'M2': 86, 'M3': 89,
+      'D1': 80
+    };
+
+    var MATH_OPTIONS = ['S1', 'S2', 'M1', 'M2', 'D1'];
+    /* 数学允许的应用单元组合 */
+    var MATH_ALLOWED = [['S1', 'S2'], ['M1', 'M2'], ['S1', 'M1'], ['S1', 'D1'], ['M1', 'D1']];
+    var FM_OPTIONS = ['S1', 'S2', 'S3', 'M1', 'M2', 'M3', 'D1'];
+
+    var state = {
+      type: 'AS',
+      rule: 'standard',
+      stdUnits: 6,
+      mathPick: ['S1', 'M1'],
+      fp2: true,
+      fp3: true,
+      fmPick: ['S2', 'S3', 'D1']
+    };
+
+    /* ---------- 规则工具 ---------- */
+    function endsWithOne(u) { return /1$/.test(u); }
+    function highest(list) {
+      var best = null;
+      list.forEach(function (u) { if (best === null || UMS[u] > UMS[best]) best = u; });
+      return best;
+    }
+    function mathPartners(u) {
+      var out = [];
+      MATH_ALLOWED.forEach(function (p) {
+        if (p[0] === u) out.push(p[1]);
+        else if (p[1] === u) out.push(p[0]);
+      });
+      return out;
+    }
+    /* 数学：P1–P4 固定，另两门必须构成允许组合。
+       anchor 表示用户刚刚改动的那一项，另一项需要被自动修正。 */
+    function normalizeMath(anchor) {
+      var a = state.mathPick[0], b = state.mathPick[1];
+      if (MATH_OPTIONS.indexOf(a) === -1) a = MATH_OPTIONS[0];
+      if (MATH_OPTIONS.indexOf(b) === -1) b = MATH_OPTIONS[1];
+      var ok = MATH_ALLOWED.some(function (p) {
+        return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a);
+      });
+      if (!ok) {
+        if (anchor === 1) a = mathPartners(b)[0];   /* 改的是第二项 → 修正第一项 */
+        else b = mathPartners(a)[0];                /* 改的是第一项 → 修正第二项 */
+      }
+      state.mathPick = [a, b];
+    }
+    /* 进阶数学：FP1 必选，FP2 / FP3 至少选一个，其余槽位选应用单元；
+       应用单元不可与数学重复、彼此也不可重复。合计恒为 6 个单元。 */
+    function fmAvailable() {
+      return FM_OPTIONS.filter(function (u) { return state.mathPick.indexOf(u) === -1; });
+    }
+    function fmAppCount() {
+      return 6 - 1 - (state.fp2 ? 1 : 0) - (state.fp3 ? 1 : 0);
+    }
+    function normalizeFm() {
+      var avail = fmAvailable(), n = fmAppCount(), out = [];
+      for (var i = 0; i < n; i++) {
+        var want = state.fmPick[i];
+        if (want && avail.indexOf(want) !== -1 && out.indexOf(want) === -1) out.push(want);
+        else {
+          var free = avail.filter(function (u) { return out.indexOf(u) === -1; });
+          out.push(free[0] || avail[0]);
+        }
+      }
+      state.fmPick = out;
+    }
+
+    /* ---------- 按规则解出「全部单元」与「AS 单元」 ---------- */
+    function resolve() {
+      var all = [], as = [], info = {};
+      if (state.rule === 'standard') {
+        var n = state.stdUnits;
+        for (var i = 1; i <= n; i++) all.push('Unit ' + i);
+        /* 4 单元模式 AS 取前 2 个，6 单元模式取前 3 个 */
+        var asCount = n === 4 ? 2 : 3;
+        as = all.slice(0, asCount);
+        info.asCount = asCount;
+      } else if (state.rule === 'maths') {
+        all = ['P1', 'P2', 'P3', 'P4'].concat(state.mathPick);
+        /* AS = P1 + P2 + 应用单元中最高分的「以 1 结尾」单元 */
+        var m1 = highest(state.mathPick.filter(endsWithOne));
+        as = ['P1', 'P2'];
+        if (m1) as.push(m1);
+        info.third = m1;
+        info.noOne = !m1;
+      } else {
+        all = ['FP1'];
+        if (state.fp2) all.push('FP2');
+        if (state.fp3) all.push('FP3');
+        all = all.concat(state.fmPick);          /* 合计恒为 6 个单元 */
+        /* AS = FP1 + 应用单元中最高分的「以 1 结尾」单元 + 其余中最高分的应用单元 */
+        var f1 = highest(state.fmPick.filter(endsWithOne));
+        var f2 = highest(state.fmPick.filter(function (u) { return u !== f1; }));
+        as = ['FP1'];
+        if (f1) as.push(f1);
+        if (f2) as.push(f2);
+        info.first = f1;
+        info.second = f2;
+        info.noOne = !f1;
+      }
+      return { all: all, as: as, info: info };
+    }
 
     function band(pct) {
       if (pct >= 90) return 'A*';
@@ -413,81 +517,279 @@
       if (pct >= 40) return 'E';
       return 'U';
     }
+    function sum(list) {
+      var t = 0;
+      list.forEach(function (u) { t += UMS[u]; });
+      return t;
+    }
 
-    function render() {
-      host.innerHTML = MODULES.map(function (m, i) {
-        return '<div class="module' + (m.on ? '' : ' is-off') + '">' +
-          '<label class="module__pick">' +
-            '<input type="checkbox" data-i="' + i + '"' + (m.on ? ' checked' : '') + ' aria-label="选用模块 ' + m.id + '">' +
-            '<span class="module__name">' + m.id + '</span>' +
-            '<span class="module__type">' + m.unit + '</span>' +
-          '</label>' +
-          '<input type="range" min="0" max="100" step="1" value="' + m.ums + '" data-range="' + i + '" aria-label="' + m.id + ' 的 UMS">' +
-          '<span class="module__val">' + m.ums + '</span>' +
-        '</div>';
+    /* ---------- 渲染：规则选项区 ---------- */
+    function renderOpts() {
+      if (!optHost) return;
+      if (state.rule === 'standard') {
+        optHost.innerHTML =
+          '<div class="field"><span class="field__label">单元数量</span>' +
+          '<span class="usel-wrap"><select class="usel" id="stdUnits" aria-label="标准规则单元数量">' +
+            '<option value="4"' + (state.stdUnits === 4 ? ' selected' : '') + '>4 单元模式（Unit 1–4）</option>' +
+            '<option value="6"' + (state.stdUnits === 6 ? ' selected' : '') + '>6 单元模式（Unit 1–6）</option>' +
+          '</select></span></div>' +
+          '<p class="field__note" style="margin-top:10px">' +
+            '标准规则：AS 取<b>前 ' + (state.stdUnits === 4 ? 2 : 3) + ' 个单元</b>，A2 合计<b>全部 ' +
+            state.stdUnits + ' 个单元</b>。' +
+          '</p>';
+      } else if (state.rule === 'maths') {
+        optHost.innerHTML =
+          '<p class="field__note">数学规则：<b>P1–P4 固定</b>，另加两门应用单元。' +
+          '允许的组合只有 <b>S1+S2 / M1+M2 / S1+M1 / S1+D1 / M1+D1</b>；' +
+          '若两项组合不合法，系统会自动修正另一项。' +
+          'AS = P1 + P2 + 所选应用单元中<b>最高分的「以 1 结尾」单元</b>。</p>';
+      } else {
+        var nApp = fmAppCount();
+        optHost.innerHTML =
+          '<div class="field"><span class="field__label">基础单元</span>' +
+            '<div class="fpset" role="group" aria-label="FP1 必选，FP2 与 FP3 至少选一个">' +
+              '<span class="fpchip is-locked">FP1 必选</span>' +
+              '<button type="button" class="fpchip' + (state.fp2 ? ' is-on' : '') +
+                '" data-fp="FP2" aria-pressed="' + state.fp2 + '">FP2</button>' +
+              '<button type="button" class="fpchip' + (state.fp3 ? ' is-on' : '') +
+                '" data-fp="FP3" aria-pressed="' + state.fp3 + '">FP3</button>' +
+            '</div>' +
+            '<span class="field__hint" id="fpHint">FP2 / FP3 至少选一个</span>' +
+          '</div>' +
+          '<p class="field__note" style="margin-top:10px">' +
+            '进阶数学规则：<b>FP1 必选</b>，<b>FP2 与 FP3 至少选一个</b>（可同时选），' +
+            '余下 <b>' + nApp + ' 门</b>应用单元由下拉框选择 —— 不可与数学已选单元重复，' +
+            '彼此也不可重复；<b>合计 6 个单元</b>。数学已占用：<b>' + state.mathPick.join('、') + '</b>。' +
+            'AS = FP1 + 最高分的「以 1 结尾」应用单元 + 其余中最高分的应用单元。' +
+          '</p>';
+      }
+    }
+
+    /* ---------- 渲染：单元列表 ---------- */
+    function selectOptions(slot, current) {
+      var list = slot.kind === 'math' ? MATH_OPTIONS : fmAvailable();
+      return list.map(function (u) {
+        var disabled = false;
+        if (slot.kind === 'fm') {
+          disabled = state.fmPick.some(function (x, j) { return j !== slot.i && x === u; });
+        }
+        return '<option value="' + u + '"' + (u === current ? ' selected' : '') +
+               (disabled ? ' disabled' : '') + '>' + u + '</option>';
       }).join('');
     }
 
-    function compute() {
-      var picked = MODULES.filter(function (m) { return m.on; });
-      var total = 0, max = 0, a2 = 0, a2max = 0;
-      picked.forEach(function (m) {
-        total += m.ums; max += MAX;
-        if (m.unit === 'A2') { a2 += m.ums; a2max += MAX; }
-      });
-      var pct = max ? total / max * 100 : 0;
-      var g = picked.length ? band(pct) : '—';
-
-      if (kind === 'AS') {
-        /* AS 合分等级上限为 A，永不产生 A* */
-        if (g === 'A*') g = 'A';
+    function rowSpecs() {
+      var rows = [];
+      if (state.rule === 'standard') {
+        for (var i = 1; i <= state.stdUnits; i++) rows.push({ unit: 'Unit ' + i, slot: null });
+      } else if (state.rule === 'maths') {
+        ['P1', 'P2', 'P3', 'P4'].forEach(function (u) { rows.push({ unit: u, slot: null }); });
+        state.mathPick.forEach(function (u, i) { rows.push({ unit: u, slot: { kind: 'math', i: i } }); });
       } else {
-        /* A2 合分可达 A*：需总分 ≥90% 且 A2 部分 ≥90% */
-        var a2pct = a2max ? a2 / a2max * 100 : 0;
-        if (g === 'A*' && !(a2max && a2pct >= 90)) g = 'A';
+        rows.push({ unit: 'FP1', slot: null });
+        if (state.fp2) rows.push({ unit: 'FP2', slot: null });
+        if (state.fp3) rows.push({ unit: 'FP3', slot: null });
+        state.fmPick.forEach(function (u, i) { rows.push({ unit: u, slot: { kind: 'fm', i: i } }); });
+      }
+      return rows;
+    }
+
+    function render() {
+      normalizeMath();
+      normalizeFm();
+      renderOpts();
+
+      var r = resolve(), asSet = r.as, isAs = state.type === 'AS';
+
+      host.innerHTML = rowSpecs().map(function (row) {
+        var unit = row.unit;
+        var role = asSet.indexOf(unit) !== -1 ? 'as' : (isAs ? 'off' : 'a2');
+        var badge = role === 'as' ? 'AS' : role === 'a2' ? 'A2' : '—';
+        var label = row.slot
+          ? '<span class="usel-wrap"><select class="usel" data-slot="' + row.slot.kind +
+              '" data-i="' + row.slot.i + '" aria-label="应用单元 ' + (row.slot.i + 1) + '">' +
+              selectOptions(row.slot, unit) + '</select></span>'
+          : '<span class="module__name">' + unit + '</span>';
+        return '<div class="module is-' + role + '" data-unit="' + unit + '">' +
+          '<div class="module__label">' + label +
+            '<span class="module__role">' + badge + '</span></div>' +
+          '<input type="range" min="0" max="100" step="1" value="' + UMS[unit] +
+            '" data-unit="' + unit + '" aria-label="' + unit + ' 的 UMS">' +
+          '<span class="module__val">' + UMS[unit] + '</span>' +
+        '</div>';
+      }).join('');
+
+      compute();
+    }
+
+    /* 数值变化时只更新标记与读数，避免重建 DOM 打断拖动 */
+    function refreshRoles(r) {
+      var asSet = r.as, isAs = state.type === 'AS';
+      $$('.module', host).forEach(function (row) {
+        var unit = row.getAttribute('data-unit');
+        var role = asSet.indexOf(unit) !== -1 ? 'as' : (isAs ? 'off' : 'a2');
+        row.classList.remove('is-as', 'is-a2', 'is-off');
+        row.classList.add('is-' + role);
+        var badge = row.querySelector('.module__role');
+        if (badge) badge.textContent = role === 'as' ? 'AS' : role === 'a2' ? 'A2' : '—';
+      });
+    }
+
+    function chip(u, cls) {
+      return '<span class="cchip' + (cls ? ' cchip--' + cls : '') + '">' + u + '</span>';
+    }
+
+    function compute() {
+      var r = resolve(), asSet = r.as, isAs = state.type === 'AS';
+      refreshRoles(r);
+
+      var counted = isAs ? asSet : r.all;
+      var total = sum(counted), max = counted.length * MAX;
+      var pct = max ? total / max * 100 : 0;
+      var g = counted.length ? band(pct) : '—';
+      var a2Part = r.all.filter(function (u) { return asSet.indexOf(u) === -1; });
+      var a2pct = a2Part.length ? sum(a2Part) / (a2Part.length * MAX) * 100 : 0;
+
+      var capped = false;
+      var p34 = UMS['P3'] + UMS['P4'];
+      if (isAs) {
+        /* AS 合分等级上限为 A，永不产生 A* */
+        if (g === 'A*') { g = 'A'; capped = true; }
+      } else if (state.rule === 'maths') {
+        /* 数学 A2 的 A* 规则：总分 ≥480 且 P3 + P4 ≥180 */
+        if (g === 'A*' && !(total >= 480 && p34 >= 180)) g = 'A';
+      } else {
+        /* 其余规则：A2 可达 A*，需总 UMS ≥90% 且 A2 部分同样 ≥90% */
+        if (g === 'A*' && !(a2Part.length && a2pct >= 90)) g = 'A';
       }
 
-      umsOut.textContent = picked.length ? (total + ' / ' + max) : '—';
-      pctOut.textContent = picked.length ? pct.toFixed(1) + '%' : '—';
-      gradeOut.textContent = picked.length ? g : '—';
+      umsOut.textContent = total + ' / ' + max;
+      pctOut.textContent = pct.toFixed(1) + '%';
+      gradeOut.textContent = g;
       gradeOut.style.color = g === 'A*' ? 'var(--amber)' : g === 'A' ? 'var(--cyan)' : '';
 
+      if (composeOut) {
+        composeOut.innerHTML = isAs
+          ? '<span class="compose__grp">' + asSet.map(function (u) { return chip(u, 'as'); }).join('') + '</span>'
+          : '<span class="compose__grp"><em>AS</em>' + asSet.map(function (u) { return chip(u, 'as'); }).join('') + '</span>' +
+            '<span class="compose__grp"><em>A2</em>' + a2Part.map(function (u) { return chip(u, 'a2'); }).join('') + '</span>';
+      }
+
       if (note) {
-        note.textContent = kind === 'AS'
-          ? 'AS 合分等级上限为 A —— 即使 UMS 达到 90%，也只结算为 A，永不产生 A*。'
-          : 'A2 合分可达 A*，但需总 UMS ≥90% 且 A2 部分同样 ≥90%；且必须先达到 A。';
+        var base;
+        if (state.rule === 'standard') {
+          base = isAs
+            ? '标准规则 · ' + state.stdUnits + ' 单元模式：AS = 前 ' + r.info.asCount + ' 个单元（Unit 1–' + r.info.asCount + '）。'
+            : '标准规则 · ' + state.stdUnits + ' 单元模式：A2 = 全部 ' + r.all.length +
+              ' 个单元（AS 部分 + A2 部分）；当前 A2 部分 ' + a2pct.toFixed(1) + '%。';
+        } else if (state.rule === 'maths') {
+          base = '数学规则：AS = P1 + P2 + 应用单元中最高分的「以 1 结尾」单元（' +
+                 (r.info.third || '无') + '）' +
+                 (isAs ? '；A2 = 全部 6 个单元（P1–P4 + 两门应用单元）。'
+                       : '；A2 = 全部 6 个单元，当前总 UMS ' + total + '、P3 + P4 = ' + p34 + '。');
+        } else {
+          base = '进阶数学规则：AS = FP1 + 最高分的「以 1 结尾」应用单元（' + (r.info.first || '无') +
+                 '）+ 其余中最高分的应用单元（' + (r.info.second || '无') + '）' +
+                 (isAs ? '；A2 = 全部 6 个单元（FP1' +
+                          (state.fp2 ? '、FP2' : '') + (state.fp3 ? '、FP3' : '') +
+                          ' + ' + state.fmPick.length + ' 门应用单元）。'
+                       : '；当前 A2 部分（' +
+                          [state.fp2 ? 'FP2' : null, state.fp3 ? 'FP3' : null]
+                            .filter(Boolean).join(' + ') +
+                          (state.fmPick.length ? ' + 其余应用单元' : '') + '）' + a2pct.toFixed(1) + '%。');
+        }
+        var tail;
+        if (r.info.noOne) {
+          tail = ' 注意：当前所选应用单元中没有「以 1 结尾」的单元，AS 无法构成完整组合 —— 实际系统中该选法会被合分规则校验拦截。';
+        } else if (isAs) {
+          tail = capped
+            ? ' AS 合分等级上限为 A —— 即使 UMS 达到 90%，也只结算为 A，永不产生 A*。'
+            : ' AS 合分永不产生 A*，等级上限为 A。';
+        } else if (state.rule === 'maths') {
+          tail = ' 数学 A2 的 A* 需同时满足：总分 ≥480 且 P3 + P4 ≥180。';
+        } else {
+          tail = ' A2 合分可达 A*，但需总 UMS ≥90% 且 A2 部分同样 ≥90%。';
+        }
+        note.textContent = base + tail;
+        note.classList.toggle('is-warn', !!r.info.noOne);
       }
     }
 
-    host.addEventListener('change', function (ev) {
-      var cb = ev.target.closest ? ev.target.closest('input[type="checkbox"]') : null;
-      if (!cb) return;
-      var i = +cb.getAttribute('data-i');
-      MODULES[i].on = cb.checked;
-      var row = cb.closest ? cb.closest('.module') : null;
-      if (row) row.classList.toggle('is-off', !cb.checked);
-      compute();
-    });
+    /* ---------- 事件 ---------- */
+    if (optHost) {
+      optHost.addEventListener('change', function (ev) {
+        if (ev.target && ev.target.id === 'stdUnits') {
+          state.stdUnits = +ev.target.value;
+          render();
+        }
+      });
+      /* FP2 / FP3 开关：至少保留一个 */
+      optHost.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('.fpchip[data-fp]') : null;
+        if (!btn) return;
+        var which = btn.getAttribute('data-fp');
+        var cur = which === 'FP2' ? state.fp2 : state.fp3;
+        var other = which === 'FP2' ? state.fp3 : state.fp2;
+        if (cur && !other) {
+          var hint = $('#fpHint');
+          if (hint) {
+            hint.textContent = 'FP2 / FP3 至少要保留一个';
+            hint.classList.add('is-warn');
+            window.setTimeout(function () {
+              hint.textContent = 'FP2 / FP3 至少选一个';
+              hint.classList.remove('is-warn');
+            }, 1600);
+          }
+          return;
+        }
+        if (which === 'FP2') state.fp2 = !state.fp2;
+        else state.fp3 = !state.fp3;
+        render();
+      });
+    }
+
     host.addEventListener('input', function (ev) {
-      var rg = ev.target.closest ? ev.target.closest('input[type="range"]') : null;
-      if (!rg) return;
-      var i = +rg.getAttribute('data-range');
-      MODULES[i].ums = +rg.value;
-      var val = rg.parentNode.querySelector('.module__val');
-      if (val) val.textContent = rg.value;
+      var t = ev.target;
+      if (!t || t.type !== 'range') return;    /* 下拉框交给 change 处理 */
+      var unit = t.getAttribute('data-unit');
+      UMS[unit] = +t.value;
+      var val = t.parentNode.querySelector('.module__val');
+      if (val) val.textContent = t.value;
       compute();
     });
 
-    segs.forEach(function (b) {
+    host.addEventListener('change', function (ev) {
+      var sel = ev.target;
+      if (!sel || sel.tagName !== 'SELECT') return;
+      var kind = sel.getAttribute('data-slot');
+      var i = +sel.getAttribute('data-i');
+      if (kind === 'math') { state.mathPick[i] = sel.value; normalizeMath(i); }
+      else if (kind === 'fm') { state.fmPick[i] = sel.value; normalizeFm(); }
+      else return;
+      /* 重建后把焦点交还给同一个下拉框，键盘操作不中断 */
+      var keepKind = kind, keepI = String(i);
+      render();
+      var again = host.querySelector('.usel[data-slot="' + keepKind + '"][data-i="' + keepI + '"]');
+      if (again) again.focus();
+    });
+
+    typeSegs.forEach(function (b) {
       b.addEventListener('click', function () {
-        kind = b.getAttribute('data-cashin');
-        segs.forEach(function (o) { o.classList.toggle('is-active', o === b); });
+        state.type = b.getAttribute('data-cashin');
+        typeSegs.forEach(function (o) { o.classList.toggle('is-active', o === b); });
         compute();
       });
     });
 
+    ruleSegs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.rule = b.getAttribute('data-rule');
+        ruleSegs.forEach(function (o) { o.classList.toggle('is-active', o === b); });
+        render();
+      });
+    });
+
     render();
-    compute();
   }
 
   /* ==========================================================

@@ -591,16 +591,25 @@
 
         <div class="engine__body engine__body--split">
           <div class="demo">
-            <div class="segmented" role="group" aria-label="合分类型">
-              <button type="button" class="seg is-active" data-cashin="AS">AS 合分</button>
-              <button type="button" class="seg" data-cashin="A2">A2 合分</button>
+            <div class="demo__controls">
+              <div class="segmented" role="group" aria-label="合分类型">
+                <button type="button" class="seg is-active" data-cashin="AS">AS 合分</button>
+                <button type="button" class="seg" data-cashin="A2">A2 合分</button>
+              </div>
+              <div class="segmented" role="group" aria-label="合分规则">
+                <button type="button" class="seg is-active" data-rule="standard">标准</button>
+                <button type="button" class="seg" data-rule="maths">数学</button>
+                <button type="button" class="seg" data-rule="further">进阶数学</button>
+              </div>
             </div>
+
+            <div class="ruleset" id="cashinOpts"></div>
 
             <div class="modules" id="cashinModules"></div>
 
             <p class="fineprint">
-              拖动每个模块的 UMS 观察合计变化。示意：实际系统还会校验模块组合是否符合该科目已配置的合分规则、
-              是否已被其他科目使用、以及是否已达数量上限。
+              拖动每个单元的 UMS 观察合计与等级变化；只有标记为 <b>AS</b> / <b>A2</b> 的单元才进入当前合计。
+              示意：模块满分（Max UMS）需先在系统设置的课程大类中配置，同类科目之间还会做模块复用校验。
             </p>
           </div>
 
@@ -616,6 +625,10 @@
             <div class="readout__item readout__item--hot">
               <span class="readout__label">换算等级</span>
               <b id="cashinGrade" class="grade">—</b>
+            </div>
+            <div class="readout__item">
+              <span class="readout__label">计入单元</span>
+              <p class="compose" id="cashinCompose">—</p>
             </div>
             <p class="fineprint" id="cashinNote">
               等级按 UMS 百分比换算：≥90% A*、≥80% A、≥70% B、≥60% C、≥50% D、≥40% E，低于 40% 记 U。
@@ -658,14 +671,14 @@
             <div class="lockcard" id="lockStudent">
               <header><svg aria-hidden="true"><use href="#i-lock"/></svg><span>学生端 · 我的考试成绩</span></header>
               <div class="lockcard__body">
-                <p class="masked" data-real="A · 87 UMS">••• ••••</p>
+                <p class="masked" data-real="A* · 100 UMS">••• ••••</p>
                 <p class="lockcard__state">未放榜</p>
               </div>
             </div>
             <div class="lockcard" id="lockTeacher">
               <header><svg aria-hidden="true"><use href="#i-lock"/></svg><span>教师端 · Score Tracker</span></header>
               <div class="lockcard__body">
-                <p class="masked" data-real="A · 87 UMS">••• ••••</p>
+                <p class="masked" data-real="A* · 100 UMS">••• ••••</p>
                 <p class="lockcard__state">未放榜</p>
               </div>
             </div>
