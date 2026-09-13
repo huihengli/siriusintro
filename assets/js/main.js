@@ -421,6 +421,74 @@
       fmPick: ['S2', 'S3', 'D1']
     };
 
+    /* ---------- 动效：分段控件滑块 / 面板进出场 / 读数滚动 ---------- */
+    var swapTimer = null;
+    var readout = null;          /* 上一帧读数，用于判断是否需要播放滚动动效 */
+    var umsAnim = 0, pctAnim = 0; /* 连续切换时只让最新一次动画写入 */
+
+    function allSegmented() {
+      return $$('.segmented', $('#engine-cashin') || document);
+    }
+    /* 让滑块指示器对齐当前激活项；animate=false 用于首次定位 */
+    function syncPill(seg, animate) {
+      var pill = seg.querySelector('.segmented__pill');
+      var active = seg.querySelector('.seg.is-active');
+      if (!pill || !active) return;
+      if (!animate) pill.style.transition = 'none';
+      pill.style.width = active.offsetWidth + 'px';
+      pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+      if (!animate) {
+        void pill.offsetWidth;          /* 强制回流，让首次定位不产生动画 */
+        pill.style.transition = '';
+      }
+    }
+    function syncAllPills(animate) {
+      allSegmented().forEach(function (seg) { syncPill(seg, animate); });
+    }
+
+    /* 规则切换：先淡出旧内容，渲染后从下方淡入 */
+    function swapContent(doRender) {
+      var els = [optHost, host].filter(Boolean);
+      if (reduced || !els.length) { doRender(); return; }
+      window.clearTimeout(swapTimer);
+      els.forEach(function (el) {
+        el.classList.remove('is-in');
+        el.classList.add('is-out');
+      });
+      swapTimer = window.setTimeout(function () {
+        doRender();
+        els.forEach(function (el) {
+          el.classList.remove('is-out');
+          el.classList.add('is-in');
+        });
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            els.forEach(function (el) { el.classList.remove('is-in'); });
+          });
+        });
+      }, 170);
+    }
+
+    /* 数字滚动 */
+    function animateNumber(from, to, dur, write) {
+      if (reduced || from === to || !window.requestAnimationFrame) { write(to); return; }
+      var t0 = null;
+      var step = function (ts) {
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        write(from + (to - from) * e);
+        if (p < 1) window.requestAnimationFrame(step);
+      };
+      window.requestAnimationFrame(step);
+    }
+    function playOnce(el, cls) {
+      if (!el || reduced) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
     /* ---------- 规则工具 ---------- */
     function endsWithOne(u) { return /1$/.test(u); }
     function highest(list) {
@@ -631,12 +699,18 @@
         row.classList.remove('is-as', 'is-a2', 'is-off');
         row.classList.add('is-' + role);
         var badge = row.querySelector('.module__role');
-        if (badge) badge.textContent = role === 'as' ? 'AS' : role === 'a2' ? 'A2' : '—';
+        var txt = role === 'as' ? 'AS' : role === 'a2' ? 'A2' : '—';
+        if (badge && badge.textContent !== txt) {
+          badge.textContent = txt;
+          playOnce(badge, 'is-pop');
+        }
       });
     }
 
-    function chip(u, cls) {
-      return '<span class="cchip' + (cls ? ' cchip--' + cls : '') + '">' + u + '</span>';
+    var composeSig = null;
+    function chip(u, cls, i) {
+      return '<span class="cchip' + (cls ? ' cchip--' + cls : '') + ' is-new" style="animation-delay:' +
+             (i * 45) + 'ms">' + u + '</span>';
     }
 
     function compute() {
@@ -663,16 +737,50 @@
         if (g === 'A*' && !(a2Part.length && a2pct >= 90)) g = 'A';
       }
 
+      /* 读数滚动：只在数值真正变化时播放，拖动滑块时直接跟随 */
+      var prev = readout;
+      var rollUms = prev && (prev.total !== total || prev.max !== max);
+      var rollPct = prev && Math.abs(prev.pct - pct) > 0.05;
+      var flipGrade = prev && prev.grade !== g;
+
       umsOut.textContent = total + ' / ' + max;
       pctOut.textContent = pct.toFixed(1) + '%';
       gradeOut.textContent = g;
       gradeOut.style.color = g === 'A*' ? 'var(--amber)' : g === 'A' ? 'var(--cyan)' : '';
 
+      if (rollUms) {
+        /* 用一个 0→1 进度同时插值分子与分母 */
+        var tkU = ++umsAnim;
+        animateNumber(0, 1, 420, function (p) {
+          if (tkU !== umsAnim) return;
+          umsOut.textContent = Math.round(prev.total + (total - prev.total) * p) + ' / ' +
+                               Math.round(prev.max + (max - prev.max) * p);
+        });
+      }
+      if (rollPct) {
+        var tkP = ++pctAnim;
+        animateNumber(prev.pct, pct, 420, function (v) {
+          if (tkP !== pctAnim) return;
+          pctOut.textContent = v.toFixed(1) + '%';
+        });
+      }
+      if (flipGrade) playOnce(gradeOut, 'is-flip');
+      readout = { total: total, max: max, pct: pct, grade: g };
+
       if (composeOut) {
-        composeOut.innerHTML = isAs
-          ? '<span class="compose__grp">' + asSet.map(function (u) { return chip(u, 'as'); }).join('') + '</span>'
-          : '<span class="compose__grp"><em>AS</em>' + asSet.map(function (u) { return chip(u, 'as'); }).join('') + '</span>' +
-            '<span class="compose__grp"><em>A2</em>' + a2Part.map(function (u) { return chip(u, 'a2'); }).join('') + '</span>';
+        var sig = isAs
+          ? 'A|' + asSet.join(',')
+          : 'B|' + asSet.join(',') + '#' + a2Part.join(',');
+        if (sig !== composeSig) {                 /* 组成变化时才重建并逐颗入场 */
+          composeSig = sig;
+          composeOut.innerHTML = isAs
+            ? '<span class="compose__grp">' +
+                asSet.map(function (u, i) { return chip(u, 'as', i); }).join('') + '</span>'
+            : '<span class="compose__grp"><em>AS</em>' +
+                asSet.map(function (u, i) { return chip(u, 'as', i); }).join('') + '</span>' +
+              '<span class="compose__grp"><em>A2</em>' +
+                a2Part.map(function (u, i) { return chip(u, 'a2', asSet.length + i); }).join('') + '</span>';
+        }
       }
 
       if (note) {
@@ -720,7 +828,7 @@
       optHost.addEventListener('change', function (ev) {
         if (ev.target && ev.target.id === 'stdUnits') {
           state.stdUnits = +ev.target.value;
-          render();
+          swapContent(render);
         }
       });
       /* FP2 / FP3 开关：至少保留一个 */
@@ -744,7 +852,7 @@
         }
         if (which === 'FP2') state.fp2 = !state.fp2;
         else state.fp3 = !state.fp3;
-        render();
+        swapContent(render);
       });
     }
 
@@ -777,6 +885,7 @@
       b.addEventListener('click', function () {
         state.type = b.getAttribute('data-cashin');
         typeSegs.forEach(function (o) { o.classList.toggle('is-active', o === b); });
+        syncAllPills(true);
         compute();
       });
     });
@@ -785,11 +894,18 @@
       b.addEventListener('click', function () {
         state.rule = b.getAttribute('data-rule');
         ruleSegs.forEach(function (o) { o.classList.toggle('is-active', o === b); });
-        render();
+        syncAllPills(true);
+        swapContent(render);
       });
     });
 
     render();
+    syncAllPills(false);
+    /* 字体加载完成、窗口尺寸变化都会改变按钮宽度，需要重新对齐滑块 */
+    window.addEventListener('resize', function () { syncAllPills(false); }, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { syncAllPills(false); });
+    }
   }
 
   /* ==========================================================
