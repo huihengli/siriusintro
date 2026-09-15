@@ -628,7 +628,8 @@
             '进阶数学规则：<b>FP1 必选</b>，<b>FP2 与 FP3 至少选一个</b>（可同时选），' +
             '余下 <b>' + nApp + ' 门</b>应用单元由下拉框选择 —— 不可与数学已选单元重复，' +
             '彼此也不可重复；<b>合计 6 个单元</b>。数学已占用：<b>' + state.mathPick.join('、') + '</b>。' +
-            'AS = FP1 + 最高分的「以 1 结尾」应用单元 + 其余中最高分的应用单元。' +
+            'AS = FP1 + 最高分的「以 1 结尾」应用单元 + 其余中最高分的应用单元；' +
+            'A* 需总分 ≥480 / 600 且带「2 / 3」的单元中任意 3 门合计 ≥270 / 300。' +
           '</p>';
       }
     }
@@ -726,15 +727,27 @@
 
       var capped = false;
       var p34 = UMS['P3'] + UMS['P4'];
+      /* 进阶数学：单元名带「2」或「3」的即为 A2 单元，取其中分数最高的 3 门 */
+      var fmA2 = state.rule === 'further'
+        ? r.all.filter(function (u) { return /[23]/.test(u); })
+        : [];
+      var fmTop3 = fmA2.slice().sort(function (a, b) { return UMS[b] - UMS[a]; }).slice(0, 3);
+      var fmTop3Sum = sum(fmTop3);
+
       if (isAs) {
         /* AS 合分等级上限为 A，永不产生 A* */
         if (g === 'A*') { g = 'A'; capped = true; }
+      } else if (state.rule === 'standard') {
+        /* 标准 A2 的 A*：总分 ≥80%（即已达 A）且 A2 部分 ≥90%。
+           因此 A* 可以在总分 80%–90% 之间取得，只要 A2 部分够高。 */
+        if (pct >= 80) g = (a2Part.length && a2pct >= 90) ? 'A*' : 'A';
       } else if (state.rule === 'maths') {
-        /* 数学 A2 的 A* 规则：总分 ≥480 且 P3 + P4 ≥180 */
-        if (g === 'A*' && !(total >= 480 && p34 >= 180)) g = 'A';
+        /* 数学 A2 的 A*：总分 ≥480 / 600（即已达 A）且 P3 + P4 ≥180 */
+        if (total >= 480) g = p34 >= 180 ? 'A*' : 'A';
       } else {
-        /* 其余规则：A2 可达 A*，需总 UMS ≥90% 且 A2 部分同样 ≥90% */
-        if (g === 'A*' && !(a2Part.length && a2pct >= 90)) g = 'A';
+        /* 进阶数学 A2 的 A*：总分 ≥480 / 600（即已达 A）
+           且带「2 / 3」的 A2 单元中任意 3 门合计 ≥270 / 300 */
+        if (total >= 480) g = (fmTop3.length >= 3 && fmTop3Sum >= 270) ? 'A*' : 'A';
       }
 
       /* 读数滚动：只在数值真正变化时播放，拖动滑块时直接跟随 */
@@ -796,15 +809,19 @@
                  (isAs ? '；A2 = 全部 6 个单元（P1–P4 + 两门应用单元）。'
                        : '；A2 = 全部 6 个单元，当前总 UMS ' + total + '、P3 + P4 = ' + p34 + '。');
         } else {
+          var top3Txt;
+          if (fmA2.length >= 3) {
+            top3Txt = fmTop3.map(function (u) { return u + '（' + UMS[u] + '）'; }).join(' + ') +
+                      ' = ' + fmTop3Sum + ' / 300，' + (fmTop3Sum >= 270 ? '达标' : '未达标');
+          } else {
+            top3Txt = '仅有 ' + fmA2.length + ' 门（不足 3 门，无法达成 A*）';
+          }
           base = '进阶数学规则：AS = FP1 + 最高分的「以 1 结尾」应用单元（' + (r.info.first || '无') +
                  '）+ 其余中最高分的应用单元（' + (r.info.second || '无') + '）' +
                  (isAs ? '；A2 = 全部 6 个单元（FP1' +
                           (state.fp2 ? '、FP2' : '') + (state.fp3 ? '、FP3' : '') +
                           ' + ' + state.fmPick.length + ' 门应用单元）。'
-                       : '；当前 A2 部分（' +
-                          [state.fp2 ? 'FP2' : null, state.fp3 ? 'FP3' : null]
-                            .filter(Boolean).join(' + ') +
-                          (state.fmPick.length ? ' + 其余应用单元' : '') + '）' + a2pct.toFixed(1) + '%。');
+                       : '；带「2 / 3」的 A2 单元中最佳 3 门：' + top3Txt + '。');
         }
         var tail;
         if (r.info.noOne) {
@@ -813,10 +830,12 @@
           tail = capped
             ? ' AS 合分等级上限为 A —— 即使 UMS 达到 90%，也只结算为 A，永不产生 A*。'
             : ' AS 合分永不产生 A*，等级上限为 A。';
+        } else if (state.rule === 'standard') {
+          tail = ' 标准 A2 的 A* 需同时满足：总分 ≥80%（即已达 A）且 A2 部分 ≥90%。';
         } else if (state.rule === 'maths') {
-          tail = ' 数学 A2 的 A* 需同时满足：总分 ≥480 且 P3 + P4 ≥180。';
+          tail = ' 数学 A2 的 A* 需同时满足：总分 ≥480 / 600（即已达 A）且 P3 + P4 ≥180 / 200。';
         } else {
-          tail = ' A2 合分可达 A*，但需总 UMS ≥90% 且 A2 部分同样 ≥90%。';
+          tail = ' 进阶数学 A2 的 A* 需同时满足：总分 ≥480 / 600（即已达 A）且带「2 / 3」的 A2 单元中任意 3 门合计 ≥270 / 300。';
         }
         note.textContent = base + tail;
         note.classList.toggle('is-warn', !!r.info.noOne);
